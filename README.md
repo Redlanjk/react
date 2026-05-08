@@ -1,73 +1,83 @@
-# React + TypeScript + Vite
+# Módulo 3: TypeScript + React + Vite
 
-Esta plantilla proporciona una configuración mínima para hacer funcionar React en Vite con HMR y algunas reglas de ESLint.
+Demostración completa de integración de TypeScript en un ecosistema moderno con React y Vite, implementando patrones arquitectónicos avanzados que reducen significativamente la carga de errores en tiempo de ejecución.
 
-Actualmente, hay dos plugins oficiales disponibles:
+## Lo que el ejercicio pide
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) usa [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) usa [SWC](https://swc.rs/)
+1. **Uniones discriminadas (Tagged Unions):** Modelar estados complejos con seguridad de tipos.
+2. **Análisis exhaustivo con `never`:** Garantizar que todos los casos de un estado se manejan.
+3. **Genéricos `<T>` para componentes reutilizables:** Crear componentes que funcionen con cualquier tipo de dato.
+4. **Tipos de utilidad (`Partial<T>`, `Omit<T, K>`):** Optimizar patrones comunes como edición y privacidad de datos.
+5. **`readonly` para inmutabilidad:** Prevenir mutaciones accidentales de datos críticos.
+6. **Integración con React hooks:** `useState`, `useEffect` con tipado completo.
+7. **Utilidades de fechas con `date-fns`:** Manejo seguro de fechas en componentes.
 
-## Compilador de React
+## Lo que tenemos hecho
 
-El compilador de React no está habilitado en esta plantilla debido a su impacto en el rendimiento de desarrollo y compilación. Para agregarlo, consulta [esta documentación](https://react.dev/learn/react-compiler/installation).
+### Estructura del proyecto
 
-## Expandiendo la configuración de ESLint
-
-Si estás desarrollando una aplicación de producción, recomendamos actualizar la configuración para habilitar reglas de lint conscientes de tipos:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Otras configuraciones...
-
-      // Remover tseslint.configs.recommended y reemplazar con esto
-      tseslint.configs.recommendedTypeChecked,
-      // Alternativamente, usar esto para reglas más estrictas
-      tseslint.configs.strictTypeChecked,
-      // Opcionalmente, agregar esto para reglas estilísticas
-      tseslint.configs.stylisticTypeChecked,
-
-      // Otras configuraciones...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // otras opciones...
-    },
-  },
-])
+```
+src/
+├── domain/
+│   ├── types/
+│   │   └── index.ts          # Tipos: Estudiante, Asignatura, EstadoMatricula
+│   └── reportes.ts           # Función generarReporte con análisis exhaustivo
+├── App.tsx                   # Componente principal con toggle para demo
+├── ComponenteUniversitario.tsx # Demostración: sistema universitario con estados
+├── DataTable.tsx             # Componente genérico <T> reutilizable
+├── date-utils.ts             # Utilidades con date-fns
+└── main.tsx
 ```
 
-También puedes instalar [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) y [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) para reglas de lint específicas de React:
+### Implementaciones clave
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+#### 1. Unión discriminada `EstadoMatricula`
+- **Problema resuelto:** Acceso seguro a propiedades específicas de cada estado.
+- **Implementado en:** `src/domain/types/index.ts`
+- **Estados:** `ACTIVA`, `SUSPENDIDA`, `FINALIZADA` (unión discriminada por campo `tipo`).
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+#### 2. DataTable genérico `<T>`
+- **Problema resuelto:** Eliminar duplicación de código para diferentes tablas.
+- **Implementado en:** `src/DataTable.tsx`
+- **Características:** Búsqueda, edición con `Partial<T>`, renderizado personalizable.
+
+#### 3. Análisis exhaustivo en `generarReporte()`
+- **Problema resuelto:** Garantizar que nuevos estados se manejen en el futuro.
+- **Implementado en:** `src/domain/reportes.ts`
+- **Técnica:** `never` en `default` del switch obliga a actualizar si se añaden estados.
+
+#### 4. Componente de demo `ComponenteUniversitario`
+- **Demuestra:** Estados universitarios con edición de datos usando DataTable.
+- **Implementado en:** `src/ComponenteUniversitario.tsx`
+- **Datos simulados:** Estudiantes y asignaturas con estados de matrícula.
+
+#### 5. Manejo de fechas con `date-fns`
+- **Implementado en:** `src/date-utils.ts`
+- **Funciones:** Parsing, comparación y formateo de fechas con tipos seguros.
+
+## Cómo usar
+
+```bash
+# Instalar dependencias
+npm install
+
+# Desarrollo con HMR
+npm run dev
+
+# Compilar (verificar tipos)
+npm run build
+
+# Vista previa de build
+npm run preview
 ```
+
+## Configuración de TypeScript
+
+- `strict: true` activado (modo estricto)
+- `verbatimModuleSyntax: true` para imports de tipos correctos
+- `noUncheckedIndexedAccess: true` para seguridad en accesos a arrays/objetos
+- `resolveJsonModule: true` para importar JSON
+
+## Documentación detallada
+
+Consulta [docs/arquitectura-final.md](docs/arquitectura-final.md) para explicación profunda de cada patrón implementado.
